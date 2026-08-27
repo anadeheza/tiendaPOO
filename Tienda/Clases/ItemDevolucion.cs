@@ -6,6 +6,7 @@ public class ItemDevolucion
 
     public Devolucion? Devolucion { get; set; }
 
+    public int ItemVentaId { get; set; }
     public ItemVenta? ItemVenta { get; set; }
 
     public int Cantidad { get; set; }

@@ -13,14 +13,26 @@ public class Producto
 
     public static List<Producto> Listar(int? categoriaId = null, string? nombre = null)
     {
-        throw new NotImplementedException();
+        var query = Contexto.Db.Productos.AsQueryable();
+
+        if(categoriaId.HasValue)
+        {
+            query = query.Where(p => p.Categoria != null && p.Categoria.Id == categoriaId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(nombre))
+        {
+            query = query.Where(p => p.Nombre.ToUpper().Contains(nombre.ToUpper()));
+        }
+
+        return query.ToList();
     }
 
     public static Producto Crear(string nombre, decimal precio, int stock, int categoriaId)
     {
         if (!Validar(nombre, precio, stock, categoriaId, out string mensaje)) 
         {  
-            throw new NotImplementedException(mensaje); 
+            throw new ArgumentException(mensaje);
         }
 
         Categoria categoria = Contexto.Db.Categorias.Find(categoriaId);
@@ -48,12 +60,14 @@ public class Producto
 
         Nombre = nombre;
         Precio = precio;
-        throw new NotImplementedException();
+        Categoria = Contexto.Db.Categorias.Find(categoriaId);
+        Contexto.Db.SaveChanges();
     }
 
     public void Eliminar()
     {
-        throw new NotImplementedException();
+        Activo = false;
+        Contexto.Db.SaveChanges();
     }
 
     private static bool Validar(string nombre, decimal precio, int stock, int categoriaId, out string mensajeError)
