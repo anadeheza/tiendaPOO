@@ -1,5 +1,3 @@
-using static System.Runtime.InteropServices.JavaScript.JSType;
-
 namespace Tienda;
 
 public class Categoria
@@ -39,6 +37,11 @@ public class Categoria
 
     public void Eliminar()
     {
+        var tieneProductosActivos = Contexto.Db.Productos.Any(p => p.Categoria != null && p.Categoria.Id == Id && p.Activo);
+        
+        if (tieneProductosActivos)
+            throw new InvalidOperationException("No se puede eliminar la categoria porque tiene productos activos asociados.");
+       
         Activa = false;
         Contexto.Db.SaveChanges();
     }
